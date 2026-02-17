@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bill Splitter & Tip Calculator</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      background: #1e293b;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      width: 100%;
+      max-width: 460px;          /* slightly wider for better balance */
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: #60a5fa;
+      margin-bottom: 1.5rem;
+      font-size: 1.8rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+
+    input, select {
+      width: 94%;
+      padding: 12px;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: #0f172a;
+      color: white;
+      font-size: 1.1rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96,165,250,0.2);
+    }
+
+    .tip-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+
+    .tip-btn {
+      padding: 12px;
+      background: #334155;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tip-btn:hover {
+      background: #475569;
+    }
+
+    .tip-btn.active {
+      background: #10b981;
+    }
+
+    .result {
+      background: #0f172a;
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    .result h2 {
+      margin: 0 0 1rem;
+      color: #10b981;
+      font-size: 1.4rem;
+    }
+
+    .amount {
+      font-size: 2.8rem;
+      font-weight: bold;
+      color: #60a5fa;
+    }
+
+    .per-person {
+      font-size: 1.1rem;
+      color: #94a3b8;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 500px) {
+        .container{
+            margin: 12px 15px;
+           
+        }
+      .tip-buttons {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Bill Splitter</h1>
+
+
+  <div class="form-group">
+    <label for="bill">Bill Amount (₦)</label>
+    <input type="number" id="bill" placeholder="0.00" min="0" step="0.01" value="5000">
+  </div>
+
+  <div class="form-group">
+    <label>Tip %</label>
+    <div class="tip-buttons">
+      <button class="tip-btn active" data-tip="10">10%</button>
+      <button class="tip-btn" data-tip="15">15%</button>
+      <button class="tip-btn" data-tip="20">20%</button>
+      <button class="tip-btn" data-tip="custom">Custom</button>
+    </div>
+  </div>
+
+  <div class="form-group" id="customTipGroup" style="display:none;">
+    <label for="customTip">Custom Tip %</label>
+    <input type="number" id="customTip" placeholder="18" min="0" max="100" step="1">
+  </div>
+
+  <div class="form-group">
+    <label for="people">Number of People</label>
+    <input type="number" id="people" placeholder="1" min="1" value="2">
+  </div>
+
+  <div class="result">
+    <h2>Total to Pay</h2>
+    <div class="amount" id="total">₦0.00</div>
+    <div class="per-person" id="perPerson">₦0.00 per person</div>
+  </div>
+</div>
+
+<script>
+const billInput     = document.getElementById('bill');
+const peopleInput   = document.getElementById('people');
+const customTipInput = document.getElementById('customTip');
+const customGroup   = document.getElementById('customTipGroup');
+const tipButtons    = document.querySelectorAll('.tip-btn');
+const totalEl       = document.getElementById('total');
+const perPersonEl   = document.getElementById('perPerson');
+
+let selectedTip = 10; // default
+
+function calculate() {
+  const bill    = parseFloat(billInput.value) || 0;
+  const people  = parseInt(peopleInput.value) || 1;
+  let tipPercent = selectedTip;
+
+  if (selectedTip === 'custom') {
+    tipPercent = parseFloat(customTipInput.value) || 0;
+  }
+
+  const tipAmount   = bill * (tipPercent / 100);
+  const total       = bill + tipAmount;
+  const perPerson   = total / people;
+
+  totalEl.textContent     = '₦' + total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  perPersonEl.textContent = '₦' + perPerson.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' per person';
+}
+
+// Events
+billInput.addEventListener('input', calculate);
+peopleInput.addEventListener('input', calculate);
+customTipInput.addEventListener('input', calculate);
+
+tipButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tipButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    if (btn.dataset.tip === 'custom') {
+      selectedTip = 'custom';
+      customGroup.style.display = 'block';
+      customTipInput.focus();
+    } else {
+      selectedTip = parseInt(btn.dataset.tip);
+      customGroup.style.display = 'none';
+    }
+    calculate();
+  });
+});
+
+// Initial calculation
+calculate();
+</script>
+
+</body>
+</html>
